@@ -69,7 +69,7 @@ foreach($CurrentCollection in $CSVList) {
     $NewCollection = $CurrentCollection.NewCollectionName + " " + $CurrentCollection.DeviceTypeFull
     
     #Create Query
-    $FinalQueryRule = $QueryRuleBase + " " + "`"" + $CurrentCollection.DeptAbbrev + "-" + $CurrentCollection.DeviceTypeAbbrev + "-" + "`""
+    $FinalQueryRule = $QueryRuleBase + " " + "`"" + $CurrentCollection.DeptAbbrev + "-" + $CurrentCollection.DeviceTypeAbbrev + "-%" + "`""
 
     #Send it.  Create the collections then make the membership rule
     New-CMDeviceCollection -Name $NewCollection -LimitingCollectionName $LimitingCollection -RefreshSchedule $Schedule -RefreshType $RefreshType
