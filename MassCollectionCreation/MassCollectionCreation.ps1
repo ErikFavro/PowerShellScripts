@@ -1,6 +1,7 @@
 ﻿#Create a CSV with the below 4 top categories
 #Name things Shared (S), Workstations (W), Labs (L), etc to match our naming standards
-#Although I could have done an array for this I felt it wasn't hard to just add that and extend Excel cells 
+#Although I could have done an array for this I felt it wasn't hard to just add that and extend Excel cells
+#No safety hooks in place to look if already exists and it'll just add to a collection if it exists or not 
 #
 #NewCollectionName	DeptAbbrev	DeviceTypeFull	DeviceTypeAbbrev
 #Chemistry	        CHEM	    Shared	        S
