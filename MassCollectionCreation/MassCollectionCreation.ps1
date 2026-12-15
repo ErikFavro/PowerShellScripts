@@ -1,7 +1,7 @@
 ﻿#Create a CSV with the below 4 top categories
 #Name things Shared (S), Workstations (W), Labs (L), etc to match our naming standards
 #Although I could have done an array for this I felt it wasn't hard to just add that and extend Excel cells
-#No safety hooks in place to look if already exists and it'll just add to a collection if it exists or not 
+#
 #
 #NewCollectionName	DeptAbbrev	DeviceTypeFull	DeviceTypeAbbrev
 #Chemistry	        CHEM	    Shared	        S
@@ -72,8 +72,27 @@ foreach($CurrentCollection in $CSVList) {
     #Create Query
     $FinalQueryRule = $QueryRuleBase + " " + "`"" + $CurrentCollection.DeptAbbrev + "-" + $CurrentCollection.DeviceTypeAbbrev + "-%" + "`""
 
-    #Send it.  Create the collections then make the membership rule
-    New-CMDeviceCollection -Name $NewCollection -LimitingCollectionName $LimitingCollection -RefreshSchedule $Schedule -RefreshType $RefreshType
-    Add-CMDeviceCollectionQueryMembershipRule -CollectionName $NewCollection -QueryExpression $FinalQueryRule -RuleName $NewCollection
+    #Generate New OU to create
+    $NewOUPath = "OU=" + $CurrentCollection.DeviceTypeFull + ",OU=Managed,DC=univ,DC=dir,DC=wwu,DC=edu"
+    $OUPathTest = "OU=" + $CurrentCollection.NewCollectionName + "," + "OU=" + $CurrentCollection.DeviceTypeFull + ",OU=Managed,DC=univ,DC=dir,DC=wwu,DC=edu"
+
+
+    #Send it.  Create the collections and OU then make the membership rule
+    if (!(Get-CMDeviceCollection -Name $NewCollection)){
+        New-CMDeviceCollection -Name $NewCollection -LimitingCollectionName $LimitingCollection -RefreshSchedule $Schedule -RefreshType $RefreshType
+        Add-CMDeviceCollectionQueryMembershipRule -CollectionName $NewCollection -QueryExpression $FinalQueryRule -RuleName $NewCollection
+    }
+    else{
+        Write-Host -ForegroundColor Yellow "$NewCollection Collection already exists"
+    }
+    
+    if (!(Test-Path "AD:\$OUPathTest")){
+        New-ADOrganizationalUnit -Name $CurrentCollection.NewCollectionName -Path $NewOUCreate -Confirm:$false
+        Write-Host $CurrentCollection.NewCollectionName
+        write-host $NewOUCreate
+    }
+    else{
+        Write-Host -ForegroundColor Yellow $CurrentCollection.NewCollectionName "OU" "already exists"
+    }
 
 }
